@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<div class="split">
+  <div>
+    <h1>Student Dashboard</h1>
+    <p class="muted">Track your enrolled courses and progress.</p>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="muted small">Enrolled Courses</div>
+    <div class="stat-value"><%= stats.enrolled_courses %></div>
+  </div>
+</div>
+
+<div class="card-grid" style="margin-top: 18px;">
+  <% if (courses.length === 0) { %>
+    <p>You are not enrolled in any courses yet.</p>
+  <% } %>
+
+  <% courses.forEach(course => { %>
+    <div class="card">
+      <img
+        class="course-thumb"
+        src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+        alt="<%= course.title %>"
+      />
+      <div class="card-body">
+        <div class="course-meta">
+          <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+          <span class="badge"><%= course.level %></span>
+        </div>
+        <h3><%= course.title %></h3>
+        <p class="muted"><%= course.instructor_name || 'Unknown Instructor' %></p>
+
+        <div class="progress" style="margin: 14px 0;">
+          <div class="progress-bar" style="width: <%= course.progress_percent %>%;"></div>
+        </div>
+        <p class="muted"><%= course.progress_percent %>% completed</p>
+
+        <form action="/dashboard/course/<%= course.id %>/progress" method="POST" class="form-grid">
+          <input type="hidden" name="redirect" value="/dashboard" />
+          <div>
+            <label>Update Progress (%)</label>
+            <input type="number" min="0" max="100" name="progress_percent" value="<%= course.progress_percent %>" required />
+          </div>
+          <button class="btn" type="submit">Save Progress</button>
+        </form>
+
+        <div style="margin-top: 12px;">
+          <a class="btn btn-outline" href="/course/<%= course.id %>">Open Course</a>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<%- include('partials/footer') %>

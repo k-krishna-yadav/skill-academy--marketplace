@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<div class="card form-card">
+  <div class="card-body">
+    <h1>Login</h1>
+    <p class="muted">Use your account email and password.</p>
+
+    <form action="/login" method="POST" class="form-grid" style="margin-top: 18px;">
+      <div>
+        <label>Email</label>
+        <input type="email" name="email" required />
+      </div>
+
+      <div>
+        <label>Password</label>
+        <input type="password" name="password" required />
+      </div>
+
+      <button type="submit" class="btn">Login</button>
+    </form>
+
+    <p style="margin-top: 16px;" class="muted">
+      No account? <a href="/register">Register here</a>
+    </p>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

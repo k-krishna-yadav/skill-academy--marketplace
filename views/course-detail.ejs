@@ -1,0 +1,98 @@
+<%- include('partials/header') %>
+
+<div class="grid-2">
+  <div class="card">
+    <img
+      class="course-thumb"
+      src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+      alt="<%= course.title %>"
+    />
+    <div class="card-body">
+      <div class="course-meta">
+        <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+        <span class="badge"><%= course.level %></span>
+        <% if (course.status !== 'approved') { %>
+          <span class="badge badge-warn"><%= course.status %></span>
+        <% } %>
+      </div>
+
+      <h1><%= course.title %></h1>
+      <p class="muted"><%= course.description %></p>
+
+      <div class="course-meta" style="margin-top: 18px;">
+        <span class="pill">Instructor: <%= course.instructor_name || 'Unknown' %></span>
+        <span class="pill">Duration: <%= course.duration_hours %> hours</span>
+        <span class="pill">Enrolled: <%= course.enrolled_count %></span>
+      </div>
+
+      <h2 style="margin-top: 20px;">₹<%= course.price %></h2>
+
+      <% if (user && user.user_type === 'student' && course.status === 'approved') { %>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top: 18px;">
+          <form action="/course/<%= course.id %>/enroll" method="POST">
+            <button class="btn" type="submit"><%= isEnrolled ? 'Already Enrolled' : 'Enroll Now' %></button>
+          </form>
+
+          <form action="/course/<%= course.id %>/wishlist" method="POST">
+            <button class="btn btn-outline" type="submit">
+              <%= isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist' %>
+            </button>
+          </form>
+        </div>
+
+        <% if (isEnrolled) { %>
+          <div class="section">
+            <h3>Your Progress</h3>
+            <div class="progress">
+              <div class="progress-bar" style="width: <%= progressPercent %>%;"></div>
+            </div>
+            <p class="muted"><%= progressPercent %>% completed</p>
+
+            <form action="/dashboard/course/<%= course.id %>/progress" method="POST" class="form-grid" style="max-width: 320px;">
+              <input type="hidden" name="redirect" value="/course/<%= course.id %>" />
+              <div>
+                <label>Update Progress (%)</label>
+                <input type="number" min="0" max="100" name="progress_percent" value="<%= progressPercent %>" required />
+              </div>
+              <button class="btn" type="submit">Save Progress</button>
+            </form>
+          </div>
+        <% } %>
+      <% } %>
+
+      <% if (user && user.user_type === 'admin') { %>
+        <p class="badge" style="margin-top: 18px;">Admin view</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2>Course Snapshot</h2>
+      <p class="muted">This box makes the page feel like a real product page, not a plain detail view.</p>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="muted small">Level</div>
+          <div class="stat-value" style="font-size:22px;"><%= course.level %></div>
+        </div>
+        <div class="stat-card">
+          <div class="muted small">Duration</div>
+          <div class="stat-value" style="font-size:22px;"><%= course.duration_hours %>h</div>
+        </div>
+        <div class="stat-card">
+          <div class="muted small">Price</div>
+          <div class="stat-value" style="font-size:22px;">₹<%= course.price %></div>
+        </div>
+      </div>
+
+      <% if (!user) { %>
+        <div style="margin-top:18px;">
+          <a class="btn" href="/register">Register to Enroll</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

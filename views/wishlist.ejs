@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+
+<div class="split">
+  <div>
+    <h1>Wishlist</h1>
+    <p class="muted">Your saved courses.</p>
+  </div>
+</div>
+
+<div class="card-grid" style="margin-top: 18px;">
+  <% if (courses.length === 0) { %>
+    <p>Your wishlist is empty.</p>
+  <% } %>
+
+  <% courses.forEach(course => { %>
+    <div class="card">
+      <img
+        class="course-thumb"
+        src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+        alt="<%= course.title %>"
+      />
+      <div class="card-body">
+        <div class="course-meta">
+          <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+          <span class="badge"><%= course.level %></span>
+        </div>
+        <h3><%= course.title %></h3>
+        <p class="muted"><%= course.instructor_name || 'Unknown Instructor' %></p>
+        <p><strong>₹<%= course.price %></strong> • <%= course.duration_hours %> hours</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
+          <a class="btn" href="/course/<%= course.id %>">View Details</a>
+          <form action="/course/<%= course.id %>/wishlist" method="POST">
+            <button type="submit" class="btn btn-outline">Remove</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<%- include('partials/footer') %>

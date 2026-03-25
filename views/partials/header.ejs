@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= pageTitle || 'Skill Academy Marketplace' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="logo" href="/">Skill Academy</a>
+
+      <nav class="nav-links">
+        <a href="/courses">Courses</a>
+
+        <% if (user && user.user_type === 'student') { %>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/wishlist">Wishlist</a>
+        <% } %>
+
+        <% if (user && user.user_type === 'instructor') { %>
+          <a href="/instructor/dashboard">Instructor Dashboard</a>
+        <% } %>
+
+        <% if (user && user.user_type === 'admin') { %>
+          <a href="/admin/dashboard">Admin Dashboard</a>
+        <% } %>
+
+        <% if (!user) { %>
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+        <% } else { %>
+          <form action="/logout" method="POST" class="nav-form">
+            <button type="submit" class="btn btn-outline">Logout</button>
+          </form>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>

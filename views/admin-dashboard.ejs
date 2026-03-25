@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<div class="split">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Approve or reject instructor courses and monitor platform activity.</p>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="muted small">Total Users</div>
+    <div class="stat-value"><%= stats.total_users %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Students</div>
+    <div class="stat-value"><%= stats.students %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Instructors</div>
+    <div class="stat-value"><%= stats.instructors %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Approved Courses</div>
+    <div class="stat-value"><%= stats.approved_courses %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Pending Courses</div>
+    <div class="stat-value"><%= stats.pending_courses %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Enrollments</div>
+    <div class="stat-value"><%= stats.total_enrollments %></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Pending Courses</h2>
+  <div class="card-grid" style="margin-top: 16px;">
+    <% if (pendingCourses.length === 0) { %>
+      <p>No pending courses right now.</p>
+    <% } %>
+
+    <% pendingCourses.forEach(course => { %>
+      <div class="card">
+        <img
+          class="course-thumb"
+          src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+          alt="<%= course.title %>"
+        />
+        <div class="card-body">
+          <div class="course-meta">
+            <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+            <span class="badge badge-warn">pending</span>
+          </div>
+          <h3><%= course.title %></h3>
+          <p class="muted"><%= course.description.substring(0, 110) %>...</p>
+          <p><%= course.instructor_name || 'Unknown Instructor' %></p>
+          <p><strong>₹<%= course.price %></strong> • <%= course.duration_hours %> hours</p>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
+            <form action="/admin/course/<%= course.id %>/approve" method="POST">
+              <button type="submit" class="btn btn-success">Approve</button>
+            </form>
+            <form action="/admin/course/<%= course.id %>/reject" method="POST">
+              <button type="submit" class="btn btn-danger">Reject</button>
+            </form>
+            <a class="btn btn-outline" href="/course/<%= course.id %>">View</a>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+
+<div class="split">
+  <div>
+    <h1>Courses</h1>
+    <p class="muted">Browse approved courses, search by keyword, or filter by category.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 18px;">
+  <div class="card-body">
+    <form action="/courses" method="GET" class="form-grid">
+      <div class="grid-2">
+        <div>
+          <label>Search</label>
+          <input type="text" name="q" value="<%= search %>" placeholder="Search courses..." />
+        </div>
+
+        <div>
+          <label>Category</label>
+          <select name="category">
+            <option value="">All Categories</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat.id %>" <%= String(category) === String(cat.id) ? 'selected' : '' %>>
+                <%= cat.name %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" type="submit">Apply Filters</button>
+    </form>
+  </div>
+</div>
+
+<div class="card-grid" style="margin-top: 18px;">
+  <% if (courses.length === 0) { %>
+    <p>No courses found.</p>
+  <% } %>
+
+  <% courses.forEach(course => { %>
+    <div class="card">
+      <img
+        class="course-thumb"
+        src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+        alt="<%= course.title %>"
+      />
+      <div class="card-body">
+        <div class="course-meta">
+          <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+          <span class="badge"><%= course.level %></span>
+        </div>
+        <h3><%= course.title %></h3>
+        <p class="muted"><%= course.description.substring(0, 100) %>...</p>
+        <p><%= course.instructor_name || 'Unknown Instructor' %></p>
+        <p><strong>₹<%= course.price %></strong> • <%= course.duration_hours %> hours</p>
+        <p class="muted">Enrolled: <%= course.enrolled_count %></p>
+        <a class="btn" href="/course/<%= course.id %>">View Details</a>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<%- include('partials/footer') %>

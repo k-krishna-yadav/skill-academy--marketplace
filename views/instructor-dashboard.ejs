@@ -1,0 +1,173 @@
+<!-- // instructor-dashboard.ejs -->
+ <h1 style="color:red;">THIS IS INSTRUCTOR DASHBOARD FILE</h1>
+<%- include('partials/header') %>
+
+<button onclick="openModal()" class="btn-primary">
+  + Create Course
+</button>
+
+<div class="split">
+  <div>
+    <h1>Instructor Dashboard</h1>
+    <p class="muted">Create courses and wait for admin approval.</p>
+  </div>
+</div>
+
+<a href="/instructor/create-course" 
+   style="display:inline-block;padding:12px 20px;background:#6c63ff;color:white;border-radius:8px;text-decoration:none;margin-bottom:20px;">
+   + Create New Course
+</a>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="muted small">Total Courses</div>
+    <div class="stat-value"><%= stats.total_courses %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Approved</div>
+    <div class="stat-value"><%= stats.approved_courses %></div>
+  </div>
+  <div class="stat-card">
+    <div class="muted small">Pending</div>
+    <div class="stat-value"><%= stats.pending_courses %></div>
+  </div>
+</div>
+
+<div class="dashboard-wrap" style="margin-top: 18px;">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-body">
+        <h3>Quick Links</h3>
+        <div class="menu">
+          <a href="#create-course">Create Course</a>
+          <a href="#my-courses">My Courses</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div>
+    <div class="card" id="create-course">
+      <div class="card-body">
+        <h2>Create New Course</h2>
+        <form action="/instructor/courses/create" method="POST" class="form-grid" style="margin-top: 16px;">
+          <div>
+            <label>Title</label>
+            <input type="text" name="title" required />
+          </div>
+
+          <div>
+            <label>Description</label>
+            <textarea name="description" required></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Price</label>
+              <input type="number" name="price" min="0" step="0.01" required />
+            </div>
+
+            <div>
+              <label>Category</label>
+              <select name="category_id" required>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category.id %>"><%= category.name %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div>
+              <label>Level</label>
+              <select name="level" required>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Duration (hours)</label>
+              <input type="number" name="duration_hours" min="1" required />
+            </div>
+          </div>
+
+          <div>
+            <label>Thumbnail URL</label>
+            <input type="text" name="thumbnail_url" placeholder="https://..." />
+          </div>
+
+          <button type="submit" class="btn">Submit for Approval</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section" id="my-courses">
+      <div class="split">
+        <h2>My Courses</h2>
+      </div>
+
+      <div class="card-grid" style="margin-top: 16px;">
+        <% if (courses.length === 0) { %>
+          <p>You have not created any courses yet.</p>
+        <% } %>
+
+        <% courses.forEach(course => { %>
+          <div class="card">
+            <img
+              class="course-thumb"
+              src="<%= course.thumbnail_url || 'https://placehold.co/1200x800?text=Course' %>"
+              alt="<%= course.title %>"
+            />
+            <div class="card-body">
+              <div class="course-meta">
+                <span class="badge"><%= course.category_name || 'Uncategorized' %></span>
+                <span class="badge <%= course.status === 'approved' ? 'badge-success' : course.status === 'pending' ? 'badge-warn' : 'badge-danger' %>">
+                  <%= course.status %>
+                </span>
+              </div>
+              <h3><%= course.title %></h3>
+              <p><strong>₹<%= course.price %></strong> • <%= course.duration_hours %> hours</p>
+              <p class="muted">Enrolled: <%= course.enrolled_count %></p>
+              <a class="btn btn-outline" href="/course/<%= course.id %>">View</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<h2>Create New Course</h2>
+
+<form action="/instructor/courses/create" method="POST">
+
+  <input type="text" name="title" placeholder="Course Title" required><br><br>
+
+  <textarea name="description" placeholder="Course Description" required></textarea><br><br>
+
+  <input type="number" name="price" placeholder="Price" required><br><br>
+
+  <label>Category:</label>
+  <select name="category_id" required>
+    <% categories.forEach(cat => { %>
+      <option value="<%= cat.id %>"><%= cat.name %></option>
+    <% }) %>
+  </select><br><br>
+
+  <label>Level:</label>
+  <select name="level">
+    <option value="Beginner">Beginner</option>
+    <option value="Intermediate">Intermediate</option>
+    <option value="Advanced">Advanced</option>
+  </select><br><br>
+
+  <input type="number" name="duration_hours" placeholder="Duration (hours)" required><br><br>
+
+  <input type="text" name="thumbnail_url" placeholder="Thumbnail URL"><br><br>
+
+  <button type="submit">Create Course</button>
+
+</form>
+
